@@ -148,6 +148,21 @@ func encodeForm(fields map[string]string) string {
 		}
 	}
 	sort.Strings(keys)
+	// A row's RecCurncy goes after everything else: Excellent Books fills a
+	// row currency in when the row's amount is set, so an explicitly empty one
+	// sent before RecVal (as the sort would put it) is overwritten with EUR,
+	// and an advance booked with none can then not be drawn (1217 "Ei ole
+	// sama valuuta"; test company, 01.12.2026). Sent last, it stays as given.
+	late := keys[:0:0]
+	kept := keys[:0]
+	for _, k := range keys {
+		if strings.HasSuffix(k, ".RecCurncy") {
+			late = append(late, k)
+		} else {
+			kept = append(kept, k)
+		}
+	}
+	keys = append(kept, late...)
 	if _, ok := fields[headerComment]; ok {
 		// After the last header field (sorted, they are contiguous), else
 		// where the sort would have put it.

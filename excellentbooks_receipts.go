@@ -249,6 +249,12 @@ func (p *excellentProvider) ReverseReceipt(ctx context.Context, input ReverseRec
 		set("CustCode", row.CustCode)
 		set("Objects", row.Objects)
 		set("VATCode", row.VATCode)
+		if row.CUPNr != "" {
+			// A prepayment row is drawn back only in the row currency it was
+			// booked with, "" included: Excellent Books fills in EUR on a row
+			// that names none (1217 "Ei ole sama valuuta").
+			fields[prefix+"RecCurncy"] = strings.TrimSpace(row.RecCurncy)
+		}
 		if v := strings.TrimSpace(row.VATVal); v != "" {
 			if vat, err := decimal.NewFromString(v); err == nil {
 				fields[prefix+"VATVal"] = vat.Neg().String()

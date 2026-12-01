@@ -46,6 +46,9 @@ func (p *excellentProvider) CreatePrepayment(ctx context.Context, input CreatePr
 	if input.VATAmount != nil {
 		fields["set_row_field.0.VATVal"] = input.VATAmount.String()
 	}
+	if input.RowCurrency != nil {
+		fields["set_row_field.0.RecCurncy"] = *input.RowCurrency
+	}
 	if input.Comment != "" {
 		fields["set_row_field.0.Comment"] = input.Comment
 	}
@@ -111,6 +114,9 @@ func excellentApplyFields(input ApplyPrepaymentInput) map[string]string {
 	if input.VATAmount != nil {
 		fields["set_row_field.1.VATVal"] = input.VATAmount.String()
 	}
+	if input.RowCurrency != nil {
+		fields["set_row_field.1.RecCurncy"] = *input.RowCurrency
+	}
 	return fields
 }
 
@@ -158,6 +164,9 @@ func (p *excellentProvider) UnallocateToPrepayment(ctx context.Context, input Un
 	if input.VATAmount != nil {
 		fields["set_row_field.1.VATVal"] = input.VATAmount.String()
 	}
+	if input.RowCurrency != nil {
+		fields["set_row_field.1.RecCurncy"] = *input.RowCurrency
+	}
 
 	if _, err := p.client.CreateReceipt(ctx, fields); err != nil {
 		return nil, p.wrapError("UnallocateToPrepayment", err)
@@ -194,8 +203,9 @@ func (p *excellentProvider) ListPrepayments(ctx context.Context, input ListPrepa
 	}
 
 	type agg struct {
-		pp    Prepayment
-		order int
+		pp     Prepayment
+		order  int
+		booked bool // the first positive (booking) row has been read
 	}
 	byCUPNr := make(map[string]*agg)
 	next := 0
@@ -225,6 +235,10 @@ func (p *excellentProvider) ListPrepayments(ctx context.Context, input ListPrepa
 				a.pp.Amount = a.pp.Amount.Add(val)
 				if a.pp.VATCode == "" {
 					a.pp.VATCode = strings.TrimSpace(row.VATCode)
+				}
+				if !a.booked {
+					a.booked = true
+					a.pp.RowCurrency = strings.TrimSpace(row.RecCurncy)
 				}
 			}
 		}

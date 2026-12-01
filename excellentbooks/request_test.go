@@ -37,7 +37,6 @@ func TestEncodeFormWithoutHeaderCommentIsSorted(t *testing.T) {
 		"set_row_field.0.BankVal":     "15",
 		"set_row_field.0.SuggestVal":  "",
 		"set_row_field.0.InvCurncy":   "EUR",
-		"set_row_field.0.RecCurncy":   "EUR",
 		"set_row_field.0.BankCurncy":  "EUR",
 		"set_row_field.0.TaxTemplate": "",
 	}
@@ -48,6 +47,26 @@ func TestEncodeFormWithoutHeaderCommentIsSorted(t *testing.T) {
 	want := strings.ReplaceAll(form.Encode(), "+", "%20")
 	if got := encodeForm(fields); got != want {
 		t.Fatalf("encodeForm changed a form without a header Comment:\n got: %s\nwant: %s", got, want)
+	}
+}
+
+// A row's RecCurncy follows every other field, in key order among
+// themselves: Excellent Books fills the row currency in when the amount is
+// set, so an explicitly empty one sent before RecVal comes back as EUR
+// (test company, 01.12.2026) and an advance booked with none cannot be drawn.
+func TestEncodeFormSendsRowCurrencyLast(t *testing.T) {
+	got := encodeForm(map[string]string{
+		"set_row_field.1.RecCurncy": "",
+		"set_row_field.1.RecVal":    "-45",
+		"set_row_field.1.CUPNr":     "100000",
+		"set_row_field.0.RecVal":    "45",
+		"set_row_field.0.RecCurncy": "EUR",
+		"set_field.PayMode":         "P4",
+	})
+	want := "set_field.PayMode=P4&set_row_field.0.RecVal=45&set_row_field.1.CUPNr=100000&set_row_field.1.RecVal=-45" +
+		"&set_row_field.0.RecCurncy=EUR&set_row_field.1.RecCurncy="
+	if got != want {
+		t.Fatalf("encodeForm:\n got: %s\nwant: %s", got, want)
 	}
 }
 
