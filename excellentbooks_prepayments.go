@@ -43,6 +43,9 @@ func (p *excellentProvider) CreatePrepayment(ctx context.Context, input CreatePr
 	if input.VATCode != "" {
 		fields["set_row_field.0.VATCode"] = input.VATCode
 	}
+	if input.VATAmount != nil {
+		fields["set_row_field.0.VATVal"] = input.VATAmount.String()
+	}
 	if input.Comment != "" {
 		fields["set_row_field.0.Comment"] = input.Comment
 	}
@@ -105,6 +108,9 @@ func excellentApplyFields(input ApplyPrepaymentInput) map[string]string {
 	if input.VATCode != "" {
 		fields["set_row_field.1.VATCode"] = input.VATCode
 	}
+	if input.VATAmount != nil {
+		fields["set_row_field.1.VATVal"] = input.VATAmount.String()
+	}
 	return fields
 }
 
@@ -148,6 +154,9 @@ func (p *excellentProvider) UnallocateToPrepayment(ctx context.Context, input Un
 	}
 	if input.VATCode != "" {
 		fields["set_row_field.1.VATCode"] = input.VATCode
+	}
+	if input.VATAmount != nil {
+		fields["set_row_field.1.VATVal"] = input.VATAmount.String()
 	}
 
 	if _, err := p.client.CreateReceipt(ctx, fields); err != nil {

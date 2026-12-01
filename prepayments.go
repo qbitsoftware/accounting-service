@@ -103,6 +103,13 @@ type CreatePrepaymentInput struct {
 	// olla tühi"); a draw should carry the code the prepayment was booked with
 	// (Prepayment.VATCode). Empty ⇒ not sent, as before.
 	VATCode string
+	// VATAmount is the VAT amount (VATVal) on the prepayment (CUPNr) row, in
+	// the row's own sign, Excellent Books only. A company that requires a VAT
+	// code on prepayment rows can require the amount too: Excellent Books
+	// fills it in itself when an advance is parked, but not on the negative
+	// row of a draw ("field VATVal: Ei tohi olla tühi", JJ-Street 01.12.2026).
+	// nil ⇒ not sent, as before.
+	VATAmount *decimal.Decimal
 	// AccountKind is the kind of account BankID names (SmartAccounts only):
 	// PaymentAccountCash parks the advance in a cash desk (accountType=CASH).
 	// The default sends exactly what was sent before the field existed.
@@ -128,6 +135,13 @@ type ApplyPrepaymentInput struct {
 	// olla tühi"); a draw should carry the code the prepayment was booked with
 	// (Prepayment.VATCode). Empty ⇒ not sent, as before.
 	VATCode string
+	// VATAmount is the VAT amount (VATVal) on the prepayment (CUPNr) row, in
+	// the row's own sign, Excellent Books only. A company that requires a VAT
+	// code on prepayment rows can require the amount too: Excellent Books
+	// fills it in itself when an advance is parked, but not on the negative
+	// row of a draw ("field VATVal: Ei tohi olla tühi", JJ-Street 01.12.2026).
+	// nil ⇒ not sent, as before.
+	VATAmount *decimal.Decimal
 }
 
 type UnallocateToPrepaymentInput struct {
@@ -149,6 +163,13 @@ type UnallocateToPrepaymentInput struct {
 	// olla tühi"); a draw should carry the code the prepayment was booked with
 	// (Prepayment.VATCode). Empty ⇒ not sent, as before.
 	VATCode string
+	// VATAmount is the VAT amount (VATVal) on the prepayment (CUPNr) row, in
+	// the row's own sign, Excellent Books only. A company that requires a VAT
+	// code on prepayment rows can require the amount too: Excellent Books
+	// fills it in itself when an advance is parked, but not on the negative
+	// row of a draw ("field VATVal: Ei tohi olla tühi", JJ-Street 01.12.2026).
+	// nil ⇒ not sent, as before.
+	VATAmount *decimal.Decimal
 }
 
 type ListPrepaymentsInput struct {
