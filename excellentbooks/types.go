@@ -115,8 +115,11 @@ type Customer struct {
 	Comment     string `json:"Comment"`
 	Objects     string `json:"Objects"`
 	BankAccount string `json:"BankAccount"`
-	Sequence    string `json:"@sequence"`
-	URL         string `json:"@url"`
+	// OnAccount "1" allows prepayments for the customer; Excellent Books
+	// omits the field when it is off.
+	OnAccount string `json:"OnAccount"`
+	Sequence  string `json:"@sequence"`
+	URL       string `json:"@url"`
 }
 
 // Item represents an article/product (register INVc).

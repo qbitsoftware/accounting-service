@@ -132,6 +132,13 @@ type CreateCustomerInput struct {
 	PaymentDays *int
 	Contact     string
 	RefNoBase   string // Base for per-customer reference number generation in Merit
+	// OnAccount is Excellent Books' "prepayments allowed" flag on the customer
+	// card (CUVc OnAccount). With it off, Excellent Books refuses a receipt row
+	// that parks or draws a prepayment (CUPNr) for the customer — error 1131,
+	// it wants an invoice number on the row. nil leaves the card as it is (on
+	// create: the company's customer default). Excellent Books only; every
+	// other provider ignores it.
+	OnAccount *bool
 }
 
 type UpdateCustomerInput struct {
@@ -146,6 +153,13 @@ type UpdateCustomerInput struct {
 	RegNo       *string
 	VATRegNo    *string
 	RefNoBase   *string // Base for per-customer reference number generation in Merit
+	// OnAccount is Excellent Books' "prepayments allowed" flag on the customer
+	// card (CUVc OnAccount). With it off, Excellent Books refuses a receipt row
+	// that parks or draws a prepayment (CUPNr) for the customer — error 1131,
+	// it wants an invoice number on the row. nil leaves the card as it is (on
+	// create: the company's customer default). Excellent Books only; every
+	// other provider ignores it.
+	OnAccount *bool
 }
 
 type CreatePaymentInput struct {

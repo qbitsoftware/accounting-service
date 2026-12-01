@@ -91,6 +91,11 @@ type Customer struct {
 	Contact     string
 	HomePage    string
 	RefNoBase   string // Base for per-customer reference number generation
+	// OnAccount is whether the customer card allows prepayments (Excellent
+	// Books CUVc OnAccount; see CreateCustomerInput.OnAccount). nil when the
+	// provider has no such flag. Excellent Books leaves the field out of a
+	// record when it is off, so an Excellent Books customer always answers.
+	OnAccount *bool
 }
 
 type Payment struct {
