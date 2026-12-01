@@ -3,6 +3,7 @@ package accounting
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/qbitsoftware/accounting-service/excellentbooks"
 	"github.com/shopspring/decimal"
@@ -39,6 +40,9 @@ func (p *excellentProvider) CreatePrepayment(ctx context.Context, input CreatePr
 	fields["set_row_field.0.CUPNr"] = input.PrepaymentNo
 	fields["set_row_field.0.RecVal"] = input.Amount.String()
 	fields["set_row_field.0.PayDate"] = formatExcellentDate(input.PaymentDate)
+	if input.VATCode != "" {
+		fields["set_row_field.0.VATCode"] = input.VATCode
+	}
 	if input.Comment != "" {
 		fields["set_row_field.0.Comment"] = input.Comment
 	}
@@ -98,6 +102,9 @@ func excellentApplyFields(input ApplyPrepaymentInput) map[string]string {
 	if input.Currency != "" {
 		fields["set_field.PayCurCode"] = input.Currency
 	}
+	if input.VATCode != "" {
+		fields["set_row_field.1.VATCode"] = input.VATCode
+	}
 	return fields
 }
 
@@ -138,6 +145,9 @@ func (p *excellentProvider) UnallocateToPrepayment(ctx context.Context, input Un
 	}
 	if input.Document != "" {
 		fields["set_field.Comment"] = input.Document
+	}
+	if input.VATCode != "" {
+		fields["set_row_field.1.VATCode"] = input.VATCode
 	}
 
 	if _, err := p.client.CreateReceipt(ctx, fields); err != nil {
@@ -204,6 +214,9 @@ func (p *excellentProvider) ListPrepayments(ctx context.Context, input ListPrepa
 			a.pp.Remaining = a.pp.Remaining.Add(val)
 			if val.IsPositive() {
 				a.pp.Amount = a.pp.Amount.Add(val)
+				if a.pp.VATCode == "" {
+					a.pp.VATCode = strings.TrimSpace(row.VATCode)
+				}
 			}
 		}
 	}

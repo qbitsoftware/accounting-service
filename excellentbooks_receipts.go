@@ -248,6 +248,7 @@ func (p *excellentProvider) ReverseReceipt(ctx context.Context, input ReverseRec
 		set("CUPNr", row.CUPNr)
 		set("CustCode", row.CustCode)
 		set("Objects", row.Objects)
+		set("VATCode", row.VATCode)
 		fields[prefix+"RecVal"] = recVal.Neg().String()
 		if strings.TrimSpace(row.BankVal) != "" {
 			bankVal, err := decimal.NewFromString(strings.TrimSpace(row.BankVal))

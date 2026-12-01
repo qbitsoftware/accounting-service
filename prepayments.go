@@ -71,6 +71,9 @@ type Prepayment struct {
 	Currency  string
 	Date      time.Time
 	Comment   string
+	// VATCode is the VAT code on the row that booked the advance (Excellent
+	// Books; the first positive row that carries one), "" when none says.
+	VATCode string
 }
 
 type CreatePrepaymentInput struct {
@@ -95,6 +98,11 @@ type CreatePrepaymentInput struct {
 	// which is the request every caller sent before it existed. Other
 	// providers ignore it.
 	Document string
+	// VATCode is the VAT code on the prepayment (CUPNr) row, Excellent Books
+	// only. A company can require one on every prepayment row (VATCode "Ei tohi
+	// olla tühi"); a draw should carry the code the prepayment was booked with
+	// (Prepayment.VATCode). Empty ⇒ not sent, as before.
+	VATCode string
 	// AccountKind is the kind of account BankID names (SmartAccounts only):
 	// PaymentAccountCash parks the advance in a cash desk (accountType=CASH).
 	// The default sends exactly what was sent before the field existed.
@@ -115,6 +123,11 @@ type ApplyPrepaymentInput struct {
 	// ApplyPrepaymentReceipt (header Comment; its ApplyPrepayment ignores it).
 	// Empty ⇒ not sent, which is the request every caller sent before v0.15.0.
 	Document string
+	// VATCode is the VAT code on the prepayment (CUPNr) row, Excellent Books
+	// only. A company can require one on every prepayment row (VATCode "Ei tohi
+	// olla tühi"); a draw should carry the code the prepayment was booked with
+	// (Prepayment.VATCode). Empty ⇒ not sent, as before.
+	VATCode string
 }
 
 type UnallocateToPrepaymentInput struct {
@@ -131,6 +144,11 @@ type UnallocateToPrepaymentInput struct {
 	// Document is Excellent Books' header Comment on the freeing receipt
 	// (KLUBIO-FREE-…), as on CreatePrepaymentInput. Empty ⇒ not sent.
 	Document string
+	// VATCode is the VAT code on the prepayment (CUPNr) row, Excellent Books
+	// only. A company can require one on every prepayment row (VATCode "Ei tohi
+	// olla tühi"); a draw should carry the code the prepayment was booked with
+	// (Prepayment.VATCode). Empty ⇒ not sent, as before.
+	VATCode string
 }
 
 type ListPrepaymentsInput struct {

@@ -175,6 +175,9 @@ type ReceiptRow struct {
 	// InvoiceNr (positive) and a CUPNr (negative) draws a prepayment onto an
 	// invoice. EB requires CUPNr on any unallocated row (error 1289).
 	CUPNr string `json:"CUPNr"`
+	// VATCode is the row's VAT code. A company can require it on prepayment
+	// rows ("Ei tohi olla tühi").
+	VATCode string `json:"VATCode"`
 }
 
 // VATCode represents a VAT/tax code (register VATCodeBlock).
