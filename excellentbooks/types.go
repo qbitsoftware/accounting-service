@@ -178,6 +178,8 @@ type ReceiptRow struct {
 	// VATCode is the row's VAT code. A company can require it on prepayment
 	// rows ("Ei tohi olla tühi").
 	VATCode string `json:"VATCode"`
+	// VATVal is the row's VAT amount, in the row's sign.
+	VATVal string `json:"VATVal"`
 }
 
 // VATCode represents a VAT/tax code (register VATCodeBlock).

@@ -66,3 +66,42 @@ func TestExcellentBooksPrepaymentVATCode(t *testing.T) {
 		t.Fatalf("prepayments = %+v, want 56 with 70 left, booked with VAT code 4", pps)
 	}
 }
+
+// The VAT amount goes on the prepayment row beside the code, only when set:
+// JJ-Street's Excellent Books refused a draw without it ("field VATVal: Ei
+// tohi olla tühi"), at 0% the amount is 0.
+func TestExcellentBooksPrepaymentVATAmount(t *testing.T) {
+	p, f := newEBFake(t, func(n int, w ebWire) (int, string) { return 200, ebCreated("300002") })
+	ctx := context.Background()
+	day := ebDay(2026, 12, 1)
+	amt := decimal.RequireFromString("45")
+	zero := decimal.Zero
+	if _, err := p.ApplyPrepaymentReceipt(ctx, ApplyPrepaymentInput{CustomerCode: "K1", InvoiceNo: "S2",
+		PrepaymentNo: "100000", Amount: amt, PaymentDate: day, BankID: "P4", VATCode: "2", VATAmount: &zero}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := p.UnallocateToPrepayment(ctx, UnallocateToPrepaymentInput{CustomerCode: "K1", InvoiceNo: "S1",
+		PrepaymentNo: "100001", Amount: amt, PaymentDate: day, BankID: "P4", VATCode: "2", VATAmount: &zero}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := p.CreatePrepayment(ctx, CreatePrepaymentInput{CustomerCode: "K1", PrepaymentNo: "100002",
+		Amount: amt, PaymentDate: day, BankID: "P4", VATCode: "2", VATAmount: &zero}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := p.ApplyPrepaymentReceipt(ctx, ApplyPrepaymentInput{CustomerCode: "K1", InvoiceNo: "S2",
+		PrepaymentNo: "100000", Amount: amt, PaymentDate: day, BankID: "P4", VATCode: "2"}); err != nil {
+		t.Fatal(err)
+	}
+	w := f.wire()
+	for i, row := range []string{"1", "1", "0"} {
+		if !strings.Contains(w[i].Body, "set_row_field."+row+".VATVal=0") {
+			t.Errorf("request %d: VAT amount on row %s: %s", i, row, w[i])
+		}
+	}
+	if strings.Contains(w[0].Body, "set_row_field.0.VATVal") {
+		t.Errorf("apply: no VAT amount on the invoice row: %s", w[0])
+	}
+	if strings.Contains(w[3].Body, "VATVal") {
+		t.Errorf("no VAT amount set, none sent: %s", w[3])
+	}
+}
