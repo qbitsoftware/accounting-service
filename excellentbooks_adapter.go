@@ -198,6 +198,9 @@ func (p *excellentProvider) CreateCustomer(ctx context.Context, input CreateCust
 	if input.Contact != "" {
 		fields["set_field.Person"] = input.Contact
 	}
+	if input.OnAccount != nil {
+		fields["set_field.OnAccount"] = ebFlag(*input.OnAccount)
+	}
 
 	cust, err := p.client.CreateCustomer(ctx, fields)
 	if err != nil {
@@ -235,6 +238,9 @@ func (p *excellentProvider) UpdateCustomer(ctx context.Context, input UpdateCust
 	}
 	if input.VATRegNo != nil {
 		fields["set_field.VATNr"] = *input.VATRegNo
+	}
+	if input.OnAccount != nil {
+		fields["set_field.OnAccount"] = ebFlag(*input.OnAccount)
 	}
 
 	return p.wrapError("UpdateCustomer", p.client.UpdateCustomer(ctx, input.ID, fields))
@@ -806,8 +812,17 @@ func mapExcellentInvoice(inv *excellentbooks.Invoice) *Invoice {
 	}
 }
 
+// ebFlag is an Excellent Books checkbox value.
+func ebFlag(on bool) string {
+	if on {
+		return "1"
+	}
+	return "0"
+}
+
 func mapExcellentCustomer(cust *excellentbooks.Customer) *Customer {
 	payDays, _ := strconv.Atoi(cust.PayDeal)
+	onAccount := strings.TrimSpace(cust.OnAccount) == "1"
 
 	return &Customer{
 		ID:          cust.Code,
@@ -824,6 +839,7 @@ func mapExcellentCustomer(cust *excellentbooks.Customer) *Customer {
 		PaymentDays: payDays,
 		Contact:     cust.Person,
 		HomePage:    cust.WWWAddr,
+		OnAccount:   &onAccount,
 	}
 }
 
