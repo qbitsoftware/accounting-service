@@ -74,6 +74,10 @@ type Prepayment struct {
 	// VATCode is the VAT code on the row that booked the advance (Excellent
 	// Books; the first positive row that carries one), "" when none says.
 	VATCode string
+	// RowCurrency is the currency (RecCurncy) on the row that booked the
+	// advance, exactly as Excellent Books holds it ("" when the row names
+	// none). A draw has to carry the same (ApplyPrepaymentInput.RowCurrency).
+	RowCurrency string
 }
 
 type CreatePrepaymentInput struct {
@@ -110,6 +114,14 @@ type CreatePrepaymentInput struct {
 	// row of a draw ("field VATVal: Ei tohi olla tühi", JJ-Street 01.12.2026).
 	// nil ⇒ not sent, as before.
 	VATAmount *decimal.Decimal
+	// RowCurrency, when not nil, is the currency (RecCurncy) on the prepayment
+	// (CUPNr) row, sent as given, "" included. Excellent Books draws an advance
+	// only in the row currency it was booked with, and fills in EUR itself on a
+	// row that names none: an advance booked with no row currency (as one booked
+	// through the API can be) is drawn only with RowCurrency "" sent explicitly
+	// (error 1217 "Ei ole sama valuuta" otherwise; verified on the test company
+	// 01.12.2026). nil ⇒ not sent, as before. Excellent Books only.
+	RowCurrency *string
 	// AccountKind is the kind of account BankID names (SmartAccounts only):
 	// PaymentAccountCash parks the advance in a cash desk (accountType=CASH).
 	// The default sends exactly what was sent before the field existed.
@@ -142,6 +154,14 @@ type ApplyPrepaymentInput struct {
 	// row of a draw ("field VATVal: Ei tohi olla tühi", JJ-Street 01.12.2026).
 	// nil ⇒ not sent, as before.
 	VATAmount *decimal.Decimal
+	// RowCurrency, when not nil, is the currency (RecCurncy) on the prepayment
+	// (CUPNr) row, sent as given, "" included. Excellent Books draws an advance
+	// only in the row currency it was booked with, and fills in EUR itself on a
+	// row that names none: an advance booked with no row currency (as one booked
+	// through the API can be) is drawn only with RowCurrency "" sent explicitly
+	// (error 1217 "Ei ole sama valuuta" otherwise; verified on the test company
+	// 01.12.2026). nil ⇒ not sent, as before. Excellent Books only.
+	RowCurrency *string
 }
 
 type UnallocateToPrepaymentInput struct {
@@ -170,6 +190,14 @@ type UnallocateToPrepaymentInput struct {
 	// row of a draw ("field VATVal: Ei tohi olla tühi", JJ-Street 01.12.2026).
 	// nil ⇒ not sent, as before.
 	VATAmount *decimal.Decimal
+	// RowCurrency, when not nil, is the currency (RecCurncy) on the prepayment
+	// (CUPNr) row, sent as given, "" included. Excellent Books draws an advance
+	// only in the row currency it was booked with, and fills in EUR itself on a
+	// row that names none: an advance booked with no row currency (as one booked
+	// through the API can be) is drawn only with RowCurrency "" sent explicitly
+	// (error 1217 "Ei ole sama valuuta" otherwise; verified on the test company
+	// 01.12.2026). nil ⇒ not sent, as before. Excellent Books only.
+	RowCurrency *string
 }
 
 type ListPrepaymentsInput struct {

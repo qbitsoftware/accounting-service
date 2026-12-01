@@ -875,7 +875,7 @@ func TestEBReverseReceiptWire(t *testing.T) {
 		`GET IPVc/1006`,
 		`POST IPVc set_field.OKFlag=1&set_field.Objects=SPORT&set_field.PayCurCode=EUR&set_field.PayMode=P2&set_field.TransDate=2026-10-14&set_field.Comment=KLUBIO-REV-1006`+
 			`&set_row_field.0.BankVal=-90&set_row_field.0.CustCode=K5&set_row_field.0.InvoiceNr=260105&set_row_field.0.Objects=TREENER&set_row_field.0.PayDate=2026-10-14&set_row_field.0.RecVal=-90&set_row_field.0.stp=1`+
-			`&set_row_field.1.CUPNr=2704&set_row_field.1.CustCode=K5&set_row_field.1.PayDate=2026-10-14&set_row_field.1.RecVal=-30&set_row_field.1.stp=1`+
+			`&set_row_field.1.CUPNr=2704&set_row_field.1.CustCode=K5&set_row_field.1.PayDate=2026-10-14&set_row_field.1.RecCurncy=&set_row_field.1.RecVal=-30&set_row_field.1.stp=1`+
 			`&set_row_field.2.CustCode=K5&set_row_field.2.PayDate=2026-10-14&set_row_field.2.RecVal=-0.4&set_row_field.2.stp=2`,
 	)
 	if got.ID != "1042" || got.Number != "1042" || !got.Amount.Equal(d("-120.40")) || got.InvoiceID != "260105" || got.CustomerID != "K5" {
