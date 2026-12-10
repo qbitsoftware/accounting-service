@@ -184,9 +184,8 @@ func TestSAListPaymentsSinceQueryGolden(t *testing.T) {
 const saFeedPage1 = `{"deleted":[` + saFeedDeleted + `],` + saFeedPage1Body
 
 // saFeedPage1Legacy is page 1 on a window with nothing deleted: SmartAccounts
-// then omits the key. The v0.14.5 read decodes `deleted` as strings and fails
-// the whole page on the live object shape (TestSAListPaymentsSinceLiveDeletedShape),
-// so its decode golden is pinned on this one.
+// then omits the key. TestSAListPaymentsSinceLiveDeletedShape reads both and
+// requires the same payments.
 const saFeedPage1Legacy = `{` + saFeedPage1Body
 
 const saFeedDeleted = `{"accountType":"CASH","date":"08.10.2026","id":"gone-1","number":4},` +
@@ -250,23 +249,29 @@ func TestSAListPaymentsSinceDecodeGolden(t *testing.T) {
 	}
 }
 
-// TestSAListPaymentsSinceLiveDeletedShape pins a gap in the v0.14.5 read, not
-// a wish: it decodes `deleted` as a list of strings, and SmartAccounts sends
-// objects ({accountType, date, id, number}; live 07.10.2026) whenever anything
-// in the window was deleted — so that read fails outright for such a window.
-// It is what every unlisted club's pull uses and is deliberately left as it
-// is; the receipt-level read (ListPaymentChanges) reads the shape. Changing
-// this answer changes unlisted clubs' pulls and must be done on purpose.
+// TestSAListPaymentsSinceLiveDeletedShape: a window in which something was
+// deleted. SmartAccounts then sends `deleted` as objects ({accountType, date,
+// id, number}; live 07.10.2026), which the v0.14.5 read decoded as strings
+// and so failed outright: the pull of every unlisted club lost its payment
+// dates and bank attribution for that window (seen live 10.12.2026, twice a
+// day). The read must give exactly the payments of the window with nothing
+// deleted.
 func TestSAListPaymentsSinceLiveDeletedShape(t *testing.T) {
-	p, _ := newSAFake(t, func(n int, w saWire) (int, string) {
-		if strings.Contains(w.Query, "pageNumber=2") {
-			return 200, saFeedPage2
+	read := func(first string) string {
+		p, _ := newSAFake(t, func(n int, w saWire) (int, string) {
+			if strings.Contains(w.Query, "pageNumber=2") {
+				return 200, saFeedPage2
+			}
+			return 200, first
+		})
+		got, err := p.ListPaymentsSince(saCtx, saDay(2026, 7, 9), saDay(2027, 1, 5))
+		if err != nil {
+			t.Fatalf("ListPaymentsSince: %v", err)
 		}
-		return 200, saFeedPage1
-	})
-	if _, err := p.ListPaymentsSince(saCtx, saDay(2026, 7, 9), saDay(2027, 1, 5)); err == nil ||
-		!strings.Contains(err.Error(), "unmarshal page meta") {
-		t.Fatalf("ListPaymentsSince on a live deleted list = %v, want the page-meta decode failure it has always had", err)
+		return renderSAPayments(got)
+	}
+	if live, legacy := read(saFeedPage1), read(saFeedPage1Legacy); live != legacy {
+		t.Fatalf("a deleted list changed the payments read\n live:\n%s\n without:\n%s", live, legacy)
 	}
 }
 

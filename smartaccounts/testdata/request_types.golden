@@ -104,7 +104,7 @@ ListInvoicesParams
 	FetchRows bool ``
 page
 	HasMoreEntries bool `json:"hasMoreEntries"`
-	Deleted []string `json:"deleted"`
+	Deleted json.RawMessage `json:"deleted"`
 PaymentItem
 	ID string `json:"id"`
 	Date string `json:"date"`

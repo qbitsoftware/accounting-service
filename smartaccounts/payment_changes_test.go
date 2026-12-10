@@ -404,3 +404,21 @@ func TestBudgetUsed(t *testing.T) {
 		t.Fatal("an unmetered client reports 0")
 	}
 }
+
+// The change-tracked list reads (ListPayments, ListInvoices) return page 1's
+// deleted ids from the live object shape instead of failing the read.
+func TestGetListReadsObjectDeletedIDs(t *testing.T) {
+	c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"deleted":[{"accountType":"CASH","date":"08.10.2026","id":"gone-1","number":4},{"accountType":"BANK","date":"07.10.2026","id":"gone-2","number":1}],"hasMoreEntries":false,"payments":[{"id":"p1","date":"01.09.2026","amount":5}]}`))
+	})
+	items, deleted, err := c.ListPayments(context.Background(), ListPaymentsParams{DateFrom: "01.09.2026"})
+	if err != nil {
+		t.Fatalf("ListPayments: %v", err)
+	}
+	if len(items) != 1 || items[0].ID != "p1" {
+		t.Fatalf("items = %+v, want p1", items)
+	}
+	if strings.Join(deleted, ",") != "gone-1,gone-2" {
+		t.Fatalf("deleted = %v, want gone-1,gone-2", deleted)
+	}
+}
