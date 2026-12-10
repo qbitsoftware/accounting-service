@@ -30,8 +30,12 @@ func (e *APIError) Error() string {
 // decode into the concrete envelope; this shared shape exposes only the
 // pagination/deletion fields that are common to every list response.
 type page struct {
-	HasMoreEntries bool     `json:"hasMoreEntries"`
-	Deleted        []string `json:"deleted"`
+	HasMoreEntries bool `json:"hasMoreEntries"`
+	// Deleted is kept raw and read by decodeDeleted: SmartAccounts sends
+	// objects ({accountType, date, id, number}), not the strings this field
+	// was once typed as, and a []string here failed the WHOLE read whenever
+	// anything in the window had been deleted.
+	Deleted json.RawMessage `json:"deleted"`
 }
 
 // do sends a signed request to the SmartAccounts API and decodes the JSON
@@ -239,7 +243,9 @@ func (c *Client) getPaginated(ctx context.Context, endpoint string, params url.V
 			return deleted, fmt.Errorf("smartaccounts: unmarshal page meta: %w", err)
 		}
 		if pageNum == 1 {
-			deleted = meta.Deleted
+			if deleted, _, err = decodeDeleted(meta.Deleted); err != nil {
+				return nil, err
+			}
 		}
 
 		if err := collect(raw); err != nil {
