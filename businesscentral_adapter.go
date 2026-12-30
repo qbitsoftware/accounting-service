@@ -659,9 +659,9 @@ func (p *businessCentralProvider) documentLines(ctx context.Context, in []Create
 		case account != "":
 			row.LineType, row.LineObjectNumber = businesscentral.LineAccount, account
 		case code != "":
-			return nil, fmt.Errorf("%w: Business Central has no item %q and the line names no account", ErrInvalidInput, code)
+			return nil, fmt.Errorf("%w: Business Central has no item %q, and no sales account is set for it", ErrInvalidInput, code)
 		default:
-			return nil, fmt.Errorf("%w: line %q has neither an item nor an account", ErrInvalidInput, l.Description)
+			return nil, fmt.Errorf("%w: line %q has no article and no sales account", ErrInvalidInput, l.Description)
 		}
 		out = append(out, row)
 	}
