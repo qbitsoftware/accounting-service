@@ -164,6 +164,9 @@ type Account struct {
 	Code   string
 	Name   string
 	Active bool
+	// Income is set on accounts the program itself files under income. False says
+	// nothing: only Business Central's provider reads the category.
+	Income bool
 }
 
 // PaymentTerm represents a payment-term entry from the accounting system's

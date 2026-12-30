@@ -50,6 +50,8 @@ func NewClient(cfg Config) (*Client, error) {
 		p = newSmartAccountsProvider(cfg)
 	case "simplbooks":
 		p = newSimplBooksProvider(cfg)
+	case providerBusinessCentral:
+		p = newBusinessCentralProvider(cfg)
 	default:
 		return nil, fmt.Errorf("%w: %s", ErrUnsupportedProvider, cfg.Provider)
 	}
