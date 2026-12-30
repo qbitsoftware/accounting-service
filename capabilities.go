@@ -86,6 +86,13 @@ func ProviderCapabilities(provider string) Capabilities {
 			SupportsFindInvoiceByRef: true,
 			SupportsIncrementalSync:  false,
 		}
+	case providerBusinessCentral:
+		return Capabilities{
+			SupportsInvoicePDF:       true,
+			SupportsTaxList:          true,
+			SupportsAccountList:      true,
+			SupportsFindInvoiceByRef: true,
+		}
 	case "directo":
 		return Capabilities{
 			SupportsInvoicePDF:       false,
